@@ -1,0 +1,85 @@
+
+  <style>
+#google-reviews {
+    max-width: 500px;
+    margin: auto;
+}
+
+.overall-rating {
+    text-align: center;
+    font-size: 22px;
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+
+.review-card {
+    padding: 20px;
+    background: #f7f7f7;
+    border-radius: 10px;
+    min-height: 150px;
+}
+
+  </style>
+
+
+
+<div id="google-reviews"></div>
+
+<script>
+async function loadReviews() {
+    const apiKey = "AIzaSyBqp2PWJ2x0AVEfaY4jFFhJ4xFLg3DhYlk";
+    const placeId = "ChIJbQDa3_S9qDsR4n2RjyFDWCw";
+
+    const url = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${placeId}&key=${apiKey}&fields=rating,user_ratings_total,reviews`;
+
+    try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (!data.result) {
+            document.getElementById("google-reviews").innerHTML = "No reviews found.";
+            return;
+        }
+
+        const { rating, user_ratings_total, reviews } = data.result;
+
+        let html = `
+            <div class="overall-rating">
+                ⭐ ${rating} / 5  
+                <span>(${user_ratings_total} Reviews)</span>
+            </div>
+            <div class="reviews-slider">
+        `;
+
+        reviews.slice(0, 10).forEach(r => {
+            html += `
+                <div class="review-card">
+                    <h4>${r.author_name}</h4>
+                    <p>⭐ ${r.rating}</p>
+                    <p>${r.text}</p>
+                </div>
+            `;
+        });
+
+        html += `</div>`;
+        document.getElementById("google-reviews").innerHTML = html;
+
+        // Activate slider after load
+        jQuery(".reviews-slider").slick({
+            slidesToShow: 3,
+            autoplay: true,
+            arrows: false,
+            dots: true
+        });
+    } catch (error) {
+        document.getElementById("google-reviews").innerHTML = "Failed to load reviews.";
+        console.error(error);
+    }
+}
+
+loadReviews();
+
+</script>
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css"/>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
